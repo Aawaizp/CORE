@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: core-postgres
+    environment:
+      POSTGRES_DB: core
+      POSTGRES_USER: core_dev
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - core_postgres_data:/var/lib/postgresql/data
+
+volumes:
+  core_postgres_data:

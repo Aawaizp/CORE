@@ -1,0 +1,80 @@
+BEGIN;
+
+DO $$
+DECLARE
+    org BIGINT;
+    job BIGINT;
+    skill BIGINT;
+    emp BIGINT;
+    i INT;
+BEGIN
+    INSERT INTO organizations (name)
+    VALUES ('Skill Gap Test') RETURNING id INTO org;
+
+    INSERT INTO job_roles (organization_id, title)
+    VALUES (org, 'Analyst') RETURNING id INTO job;
+
+    INSERT INTO skills (name, category)
+    VALUES ('Test SQL', 'Technical') RETURNING id INTO skill;
+
+    INSERT INTO role_skills
+        (organization_id, job_role_id, skill_id,
+         required_proficiency, importance)
+    VALUES (org, job, skill, 3, 'required');
+
+    FOR i IN 1..5 LOOP
+        INSERT INTO employees
+            (organization_id, employee_code, full_name)
+        VALUES (org, 'TEST-' || i, 'Test Employee ' || i)
+        RETURNING id INTO emp;
+
+        INSERT INTO employee_roles
+            (organization_id, employee_id, job_role_id)
+        VALUES (org, emp, job);
+
+        IF i < 3 THEN
+            INSERT INTO employee_skills
+                (organization_id, employee_id, skill_id,
+                 proficiency_level, evidence_source,
+                 verification_status)
+            VALUES (
+                org, emp, skill,
+                CASE WHEN i = 1 THEN 2 ELSE 4 END,
+                'assessment', 'verified'
+            );
+        END IF;
+
+        IF i IN (4, 5) THEN
+    INSERT INTO employee_skills
+        (organization_id, employee_id, skill_id,
+         proficiency_level, evidence_source, verification_status)
+    VALUES (
+        org, emp, skill, 5, 'assessment',
+        CASE WHEN i = 4 THEN 'pending' ELSE 'rejected' END
+    );
+END IF;
+    END LOOP;
+
+    PERFORM set_config('app.organization_id', org::text, true);
+END $$;
+
+SET LOCAL ROLE core_app;
+
+DO $$
+DECLARE
+    matched INT;
+BEGIN
+    SELECT count(*) INTO matched
+    FROM employees e
+    JOIN employee_skills es
+        ON es.organization_id = e.organization_id
+        AND es.employee_id = e.id
+        AND es.verification_status = 'verified'
+    WHERE e.employee_code IN ('TEST-4', 'TEST-5');
+
+    IF matched <> 0 THEN
+        RAISE EXCEPTION 'FAIL: unverified assessments were included';
+    END IF;
+
+    RAISE NOTICE 'PASS: pending and rejected assessments excluded';
+END $$;

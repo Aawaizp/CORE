@@ -1,15 +1,19 @@
 
 # CORE — Current Project Status
 
-**Project:** Career Optimization and Resource Evolution (CORE)  
-**Description:** AI-powered workforce intelligence and transformation platform.  
-**Repository:** https://github.com/Aawaizp/CORE  
-**Current phase:** Database Foundation  
-**Last updated:** 31 December 2026
+**Project:** Career Optimization and Resource Evolution (CORE)
+
+**Description:** AI-powered workforce intelligence and transformation platform.
+
+**Repository:** https://github.com/Aawaizp/CORE
+
+**Last updated:** 2 January 2027
+
+**Current phase:** Database Foundation + Backend API Development
 
 ---
 
-## 1. Project objective
+## 1. Project Objective
 
 CORE helps organizations understand how automation affects individual work tasks and plan workforce transitions through:
 
@@ -19,13 +23,14 @@ CORE helps organizations understand how automation affects individual work tasks
 - Workforce transition simulations.
 - Training and redeployment recommendations.
 - Reinforcement learning for training-budget allocation.
-- A GenAI/RAG assistant for business insights.
+- GenAI/RAG assistant for business insights.
 
-CORE must support evidence-based workforce decisions. AI must not autonomously decide employee layoffs.
+CORE supports evidence-based workforce decisions.
+AI must never autonomously decide employee layoffs.
 
-## 2. Completed work
+## 2. Completed Work
 
-### Project foundation
+### Project Foundation
 - [x] Created GitHub repository.
 - [x] Established project folder structure.
 - [x] Created PROJECT_BIBLE.md.
@@ -36,10 +41,10 @@ CORE must support evidence-based workforce decisions. AI must not autonomously d
 ### Infrastructure
 - [x] Installed Docker Desktop.
 - [x] Configured PostgreSQL 17 using Docker Compose.
-- [x] Created the CORE database.
+- [x] Created CORE database.
 - [x] Verified PostgreSQL connectivity.
 
-### Database foundation
+### Database Foundation
 - [x] Organizations table.
 - [x] Users table.
 - [x] Organization membership table.
@@ -51,28 +56,55 @@ CORE must support evidence-based workforce decisions. AI must not autonomously d
 - [x] Company-specific job roles.
 - [x] Role skill requirements.
 - [x] Employee-to-job-role assignments.
-- [x] Composite foreign keys to prevent cross-company relationships.
+- [x] Composite foreign keys preventing cross-company relationships.
 
-### Database testing
-- [x] Employee cross-company relationship test.
-- [x] Employee row-level security read/update test.
-- [x] Cross-company employee insert rejection test.
-- [x] Cross-company employee skill insert rejection test.
-- [x] Same-company employee role assignment test.
-- [x] Cross-company employee role assignment rejection test.
+### Database Testing
+- [x] Employee cross-company relationship tests.
+- [x] Employee RLS read/update tests.
+- [x] Cross-company employee insert rejection.
+- [x] Cross-company employee skill insert rejection.
+- [x] Same-company role assignment test.
+- [x] Cross-company role assignment rejection.
+- [x] Skill-gap classification test.
 
-## 3. Current database migrations
+### First Business Feature: Skill-Gap Analysis
+- [x] Created backend/queries/skill_gaps.sql.
+- [x] Compared required proficiency against verified proficiency.
+- [x] Implemented below_target classification.
+- [x] Implemented meets_target classification.
+- [x] Implemented no_verified_evidence classification.
+- [x] Tested five fictional employee scenarios.
+- [x] Verified pending and rejected evidence is not treated as verified.
+- [x] Implemented Python skill-gap service.
+- [x] Python integration test passed all five classifications.
+
+### FastAPI Backend
+- [x] Created Python virtual environment.
+- [x] Installed FastAPI and Uvicorn.
+- [x] Installed Psycopg PostgreSQL driver.
+- [x] Created backend/main.py.
+- [x] Created backend/database.py.
+- [x] Implemented database health endpoint.
+- [x] Verified Python-to-PostgreSQL connection.
+- [x] Created backend/skill_gaps.py.
+- [x] Implemented skill-gap API endpoint.
+
+**Pending:** Verify the skill-gap endpoint through Swagger UI.
+
+---
+
+## 3. Current Database Migrations
 
 | Migration | Purpose | Status |
 |---|---|---|
 | 001_initial_schema.sql | Initial database schema | Applied |
 | 002_employee_rls.sql | Employee tenant isolation | Applied |
-| 003_skills_and_roles.sql | Skills, job roles and skill relationships | Applied |
-| 004_employee_roles.sql | Employee-to-role assignments | Applied |
+| 003_skills_and_roles.sql | Skills and job roles | Applied |
+| 004_employee_roles.sql | Employee-role assignments | Applied |
 
-**Important:** Migrations 003 and 004 have been applied locally. Their Git commit/push status still needs confirmation.
+---
 
-## 4. Current architecture
+## 4. Current Architecture
 
 - Frontend: React + TypeScript
 - Backend: Python + FastAPI
@@ -84,59 +116,91 @@ CORE must support evidence-based workforce decisions. AI must not autonomously d
 - Experiment tracking: MLflow
 - Infrastructure: Docker and AWS
 
-Tools will be introduced when required, not all at once.
-
-## 5. Current development phase
-
-**Phase 1 — Database Foundation**
-
-The initial organization, employee, skills and role relationships are implemented.
-
-Remaining database work:
-- Verify role skill requirement isolation.
-- Define consistent proficiency-level meanings.
-- Add role requirement versioning and employee role assignment history.
-- Review timestamps, data provenance and validation constraints.
-- Review and strengthen tenant security before production.
-- Maintain migration and test documentation.
-
-## 6. Immediate next tasks
-
-1. Confirm Git status and commit/push migrations 003 and 004 and tests 004 and 005.
-2. Test role_skills tenant isolation.
-3. Complete the database model.
-4. Begin FastAPI backend development.
-5. Implement authentication and organization-aware access.
-6. Build employee and company APIs.
-
-## 7. Future development phases
-
-| Phase | Major deliverable | Status |
-|---|---|---|
-| 1 | Database foundation | In progress |
-| 2 | Backend APIs and authentication | Not started |
-| 3 | Company and employee portals | Not started |
-| 4 | Data ingestion and Bronze/Silver/Gold pipelines | Not started |
-| 5 | Workforce and task-level automation analysis | Not started |
-| 6 | Skill-gap analysis and demand forecasting | Not started |
-| 7 | Workforce scenario simulation | Not started |
-| 8 | RL training-budget optimization | Not started |
-| 9 | GenAI/RAG business assistant | Not started |
-| 10 | Integration, testing, security and deployment | Not started |
-
-## 8. Important engineering principles
-
-- Every organization-owned record must respect tenant isolation.
-- The skills catalogue is shared; employee skills and role requirements are separate relationships.
-- Employee-reported skills are not automatically verified.
-- Public datasets and synthetic datasets must have clear provenance.
-- Job postings are demand signals, not guaranteed vacancies.
-- Automation analysis must operate at task level.
-- Training recommendations must consider actual future business demand.
-- RL can optimize training-budget allocation but cannot autonomously decide layoffs.
-- GenAI answers must be grounded in authorized platform evidence.
-- Never commit `.env`, passwords or credentials.
+Tools will be introduced when required.
 
 ---
 
-**Next milestone:** Complete and validate the database foundation, then begin FastAPI backend development.
+## 5. Current Development Phase
+
+### Phase 1 — Database Foundation
+
+**Status: Core implementation completed; hardening remains.**
+
+Remaining tasks:
+- Verify role skill requirement isolation.
+- Define consistent proficiency-level meanings.
+- Add role requirement versioning.
+- Add employee role assignment history.
+- Review timestamps and data provenance.
+- Review validation constraints.
+- Strengthen tenant security.
+- Verify migration and test commit history.
+
+### Phase 2 — Backend APIs and Authentication
+
+**Status: In progress.**
+
+Completed:
+- FastAPI application setup.
+- PostgreSQL connection layer.
+- Health endpoint.
+- Python skill-gap service.
+- Skill-gap API route.
+
+Remaining:
+- Verify API response using Swagger.
+- Implement authentication.
+- Implement organization membership authorization.
+- Use trusted organization context instead of trusting URL IDs.
+- Create employee APIs.
+- Create company APIs.
+- Add API-level tests.
+
+**Security:** Current endpoints are for local development only.
+The organization ID supplied in the URL is not authentication.
+Production access must derive tenant context from verified membership.
+
+---
+
+## 6. Future Development Phases
+
+| Phase | Deliverable | Status |
+|---|---|---|
+| 1 | Database foundation | Core completed |
+| 2 | Backend APIs and authentication | In progress |
+| 3 | Company and employee portals | Not started |
+| 4 | Data ingestion and Bronze/Silver/Gold pipelines | Not started |
+| 5 | Workforce and task-level automation analysis | Not started |
+| 6 | Skill-gap analysis and demand forecasting | First feature started |
+| 7 | Workforce scenario simulation | Not started |
+| 8 | RL training-budget optimization | Not started |
+| 9 | GenAI/RAG business assistant | Not started |
+| 10 | Integration, security and deployment | Not started |
+
+---
+
+## 7. Engineering Principles
+
+- Every organization-owned record must respect tenant isolation.
+- Skills catalogue is shared; employee skills and role requirements are separate relationships.
+- Employee-reported skills are not automatically verified.
+- Public and synthetic datasets must have clear provenance.
+- Job postings are demand signals, not guaranteed vacancies.
+- Automation analysis operates at task level.
+- Training recommendations consider future business demand.
+- RL optimizes training-budget allocation, not layoffs.
+- GenAI responses must use authorized platform evidence.
+- Never commit .env, passwords or credentials.
+
+---
+
+## 8. Immediate Next Tasks
+
+1. Test GET /organizations/{organization_id}/skill-gaps.
+2. Verify the response using Swagger UI.
+3. Add API integration tests.
+4. Implement authentication and tenant authorization.
+5. Review and strengthen database security.
+6. Complete the remaining database hardening tasks.
+
+**Next milestone:** A tested, secure FastAPI backend with organization-aware access.

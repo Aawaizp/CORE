@@ -66,15 +66,36 @@ DECLARE
 BEGIN
     SELECT count(*) INTO matched
     FROM employees e
-    JOIN employee_skills es
+    JOIN employee_roles er
+        ON er.organization_id = e.organization_id
+        AND er.employee_id = e.id
+    JOIN role_skills rs
+        ON rs.organization_id = er.organization_id
+        AND rs.job_role_id = er.job_role_id
+    LEFT JOIN employee_skills es
         ON es.organization_id = e.organization_id
         AND es.employee_id = e.id
+        AND es.skill_id = rs.skill_id
         AND es.verification_status = 'verified'
-    WHERE e.employee_code IN ('TEST-4', 'TEST-5');
+    JOIN (
+        VALUES
+            ('TEST-1', 'below_target'),
+            ('TEST-2', 'meets_target'),
+            ('TEST-3', 'no_verified_evidence'),
+            ('TEST-4', 'no_verified_evidence'),
+            ('TEST-5', 'no_verified_evidence')
+    ) AS expected(employee_code, gap_status)
+        ON expected.employee_code = e.employee_code
+    WHERE CASE
+        WHEN es.skill_id IS NULL THEN 'no_verified_evidence'
+        WHEN es.proficiency_level < rs.required_proficiency
+            THEN 'below_target'
+        ELSE 'meets_target'
+    END = expected.gap_status;
 
-    IF matched <> 0 THEN
-        RAISE EXCEPTION 'FAIL: unverified assessments were included';
+    IF matched <> 5 THEN
+        RAISE EXCEPTION 'FAIL: expected 5 matching cases, got %', matched;
     END IF;
 
-    RAISE NOTICE 'PASS: pending and rejected assessments excluded';
+    RAISE NOTICE 'PASS: all five gap classifications matched';
 END $$;
